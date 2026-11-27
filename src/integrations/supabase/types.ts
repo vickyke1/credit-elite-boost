@@ -432,14 +432,23 @@ export type Database = {
       }
       tradeline_purchase_deadlines: {
         Row: {
+          admin_approved: boolean
+          approved_at: string | null
+          approved_by: string | null
           listing_id: string
           purchase_deadline: string
         }
         Insert: {
+          admin_approved?: boolean
+          approved_at?: string | null
+          approved_by?: string | null
           listing_id: string
           purchase_deadline: string
         }
         Update: {
+          admin_approved?: boolean
+          approved_at?: string | null
+          approved_by?: string | null
           listing_id?: string
           purchase_deadline?: string
         }
@@ -543,6 +552,10 @@ export type Database = {
           p_telegram: string
         }
         Returns: string
+      }
+      set_tradeline_approval: {
+        Args: { p_approved: boolean; p_listing_ids: string[] }
+        Returns: number
       }
       transition_order: {
         Args: { p_order: string; p_reason: string; p_to: string }

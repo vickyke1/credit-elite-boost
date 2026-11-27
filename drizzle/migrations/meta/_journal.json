@@ -71,6 +71,13 @@
       "when": 1793220101045,
       "tag": "0009_persistent_tradeline_purchase_deadlines",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795791095079,
+      "tag": "0010_tradeline_admin_approval",
+      "breakpoints": true
     }
   ]
 }

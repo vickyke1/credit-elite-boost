@@ -17,7 +17,7 @@ type Change = { listing_id: string; previous_deadline: string; new_deadline: str
 type Result = { listing_id: string; updated: boolean; error?: string };
 
 export default function PurchaseDeadlineManager() {
-  const { inventory, isPending, error, data } = useTradelineInventory();
+  const { allInventory: inventory, isPending, error, data } = useTradelineInventory();
   const client = useQueryClient();
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [view, setView] = useState("expired");

@@ -12,6 +12,7 @@ import { Loader2, ShieldAlert, Package, MessageSquare, Inbox, Store, Users } fro
 import { useToast } from "@/hooks/use-toast";
 import BuyerFollowUp from "@/components/BuyerFollowUp";
 import PurchaseDeadlineManager from "@/components/admin/PurchaseDeadlineManager";
+import ListingApprovalManager from "@/components/admin/ListingApprovalManager";
 import { followUpDraft, telegramChatUrl, takeNewPaidOrders } from "@/lib/buyerTelegram";
 
 interface OrderRow {
@@ -241,11 +242,13 @@ const Admin = () => {
             <TabsTrigger value="buyers" className="min-h-11"><Users className="w-4 h-4 mr-2" />Buyers ({buildBuyers(orders).length})</TabsTrigger>
             <TabsTrigger value="products" className="min-h-11"><Store className="w-4 h-4 mr-2" />Products ({products.length})</TabsTrigger>
             <TabsTrigger value="deadlines" className="min-h-11">Purchase Deadlines</TabsTrigger>
+            <TabsTrigger value="approvals" className="min-h-11">Listing Approval</TabsTrigger>
             <TabsTrigger value="inquiries" className="min-h-11"><Inbox className="w-4 h-4 mr-2" />Inquiries ({inquiries.length})</TabsTrigger>
             <TabsTrigger value="messages" className="min-h-11"><MessageSquare className="w-4 h-4 mr-2" />Telegram ({messages.length})</TabsTrigger>
           </TabsList>
 
           <TabsContent value="deadlines"><PurchaseDeadlineManager /></TabsContent>
+          <TabsContent value="approvals"><ListingApprovalManager /></TabsContent>
           <TabsContent value="products">
             <form
               className="surface-elevated rounded-lg p-4 mb-4 grid gap-3 sm:grid-cols-[120px_1fr_120px_100px_auto]"
