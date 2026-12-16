@@ -52,7 +52,12 @@ export default function PurchaseDeadlineManager() {
     try {
       const newDeadline = mode === "days" ? extendedDeadline(days, today) : date ? format(date, "yyyy-MM-dd") : "";
       if (!newDeadline || newDeadline < today) throw new Error("Choose today or a future date.");
-      const changes = inventory.filter(item => selected.has(item.id)).map(item => ({ listing_id: item.id, previous_deadline: deadlineISO(item.purchaseDeadline), new_deadline: newDeadline }));
+      const matching = filtered.filter(item => selected.has(item.id) && storedIds.has(item.id));
+      if (!matching.length || matching.length !== selected.size) {
+        setSelected(new Set());
+        throw new Error("The inventory changed. Review the matching listings and select them again.");
+      }
+      const changes = matching.map(item => ({ listing_id: item.id, previous_deadline: deadlineISO(item.purchaseDeadline), new_deadline: newDeadline }));
       if (!changes.length) throw new Error("Select at least one listing.");
       if (changes.some(item => item.new_deadline <= item.previous_deadline)) throw new Error("The new date must extend every selected listing’s current deadline.");
       setPreview(changes);
@@ -77,9 +82,9 @@ export default function PurchaseDeadlineManager() {
     <h2 className="text-xl font-semibold">Extend Purchase Deadlines</h2>
     {isPending ? <Loader2 className="h-6 w-6 animate-spin" /> : error ? <p role="alert" className="text-destructive">Could not load saved deadlines. Refresh before making changes.</p> : <>
       <div className="flex flex-wrap items-center gap-3">
-        <Tabs value={view} onValueChange={value => { setView(value); setPage(1); }}><TabsList><TabsTrigger className="min-h-11" value="expired">Expired ({expired.length})</TabsTrigger><TabsTrigger className="min-h-11" value="upcoming">Upcoming ({upcoming.length})</TabsTrigger></TabsList></Tabs>
-        <Input className="w-full sm:w-64 min-h-11" aria-label="Search deadlines" placeholder="Bank, listing ID or card ID" value={search} onChange={event => { setSearch(event.target.value); setPage(1); }} />
-        <Button variant="outline" className="min-h-11" onClick={() => setSelected(new Set(candidates.filter(item => storedIds.has(item.id)).map(item => item.id)))}>Select all {view} ({candidates.length})</Button>
+        <Tabs value={view} onValueChange={value => { setSelected(new Set()); setView(value); setPage(1); }}><TabsList><TabsTrigger className="min-h-11" value="expired">Expired ({expired.length})</TabsTrigger><TabsTrigger className="min-h-11" value="upcoming">Upcoming ({upcoming.length})</TabsTrigger></TabsList></Tabs>
+        <Input className="w-full sm:w-64 min-h-11" aria-label="Search deadlines" placeholder="Bank, listing ID or card ID" value={search} onChange={event => { setSelected(new Set()); setSearch(event.target.value); setPage(1); }} />
+        <Button variant="outline" className="min-h-11" onClick={() => setSelected(new Set(filtered.filter(item => storedIds.has(item.id)).map(item => item.id)))}>Select all matching {view} ({filtered.filter(item => storedIds.has(item.id)).length})</Button>
         <Button variant="ghost" className="min-h-11" onClick={() => setSelected(new Set())}>Clear ({selected.size})</Button>
       </div>
       <div className="flex flex-wrap items-center gap-3 border-y border-border py-4">
