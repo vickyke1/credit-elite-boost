@@ -17,7 +17,7 @@ export const SecurityHeaders = () => {
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: https: blob:",
       "font-src 'self' data:",
-      "connect-src 'self' https://*.supabase.co https://*.supabase.com https://challenges.cloudflare.com",
+      "connect-src 'self' https://c--9e172f90-7238-4a25-b3b0-f39c844a3cff-prod.lovable.cloud https://*.supabase.co https://*.supabase.com https://challenges.cloudflare.com",
       "frame-src 'self' https://www.youtube.com https://challenges.cloudflare.com https://oauth.telegram.org",
       "frame-ancestors 'none'",
       "base-uri 'self'",
