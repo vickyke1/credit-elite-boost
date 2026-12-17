@@ -13,3 +13,9 @@ test("adds 1,000 listings to the existing 1,500 without duplicate identifiers", 
   if (!added) throw new Error("Missing added listing");
   expect(getTradelineBySlug(added.slug)?.id).toBe("TL2500");
 });
+
+test("all 2,500 listings show the requested 1-day-to-2-week reporting period", () => {
+  const inventory = generateTradelines();
+  expect(inventory).toHaveLength(2500);
+  expect(inventory.every((item) => item.reportingPeriod === "1 day–2 weeks")).toBe(true);
+});

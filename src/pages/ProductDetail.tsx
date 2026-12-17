@@ -210,6 +210,11 @@ const ProductDetail = () => {
                   label="1st Reporting Period"
                   value={tradeline.firstReportingPeriod}
                 />
+                <DetailItem
+                  icon={Clock}
+                  label="Reporting Period Length"
+                  value={tradeline.reportingPeriod}
+                />
                 <DetailItem icon={Building2} label="Bank Name" value={tradeline.bankName} />
                 <DetailItem icon={CreditCard} label="Card ID" value={tradeline.cardId} />
               </div>

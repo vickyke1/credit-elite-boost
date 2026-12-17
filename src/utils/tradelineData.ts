@@ -64,6 +64,7 @@ const formatShortDate = (date: Date) =>
   date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 
 const TOTAL_TRADELINES = 2500;
+const REPORTING_PERIOD_RANGE = "1 day–2 weeks";
 
 let cachedTradelines: Tradeline[] | null = null;
 
@@ -101,7 +102,6 @@ export const generateTradelines = (): Tradeline[] => {
     const reportEnd = new Date(reportStart);
     reportEnd.setDate(reportEnd.getDate() + 7);
 
-    const reportingCycles = Math.floor(rand() * 3) + 1; // 1-3 cycles
     const availability = Math.floor(rand() * 10) + 1; // 1-10 slots
 
     // Price calculation - low prices for high limits
@@ -134,7 +134,7 @@ export const generateTradelines = (): Tradeline[] => {
       creditLimit,
       dateOpened: formatDate(openDate),
       purchaseDeadline: formatDate(purchaseDeadline),
-      reportingPeriod: `${reportingCycles} cycle${reportingCycles > 1 ? 's' : ''}`,
+      reportingPeriod: REPORTING_PERIOD_RANGE,
       firstReportingPeriod: `${formatShortDate(reportStart)} - ${formatShortDate(reportEnd)}`,
       availability,
       price,

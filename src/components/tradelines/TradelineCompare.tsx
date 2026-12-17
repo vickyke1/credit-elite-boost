@@ -20,7 +20,7 @@ const rows: { label: string; render: (t: Tradeline) => string; best?: (ts: Trade
   { label: "Limit per $1", render: (t) => `$${Math.round(t.creditLimit / t.price).toLocaleString()}`, best: (ts) => ts.reduce((a, b) => (b.creditLimit / b.price > a.creditLimit / a.price ? b : a)).id },
   { label: "Purchase Deadline", render: (t) => t.purchaseDeadline },
   { label: "1st Reporting Period", render: (t) => t.firstReportingPeriod },
-  { label: "Reporting Cycles", render: (t) => t.reportingPeriod },
+  { label: "Reporting Period Length", render: (t) => t.reportingPeriod },
   { label: "Spots Left", render: (t) => String(t.availability) },
 ];
 

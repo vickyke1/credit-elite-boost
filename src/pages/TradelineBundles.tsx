@@ -56,7 +56,7 @@ export default function TradelineBundles() {
                       <BankCardMockup bankName={item.bankName} lastFour={item.cardId.slice(-4)} className="!pb-1" />
                       <div className="min-w-0"><Link to={getProductUrl(item)} className="inline-flex min-h-11 items-center break-words text-sm font-semibold hover:text-primary">{item.bankName}<ArrowRight className="ml-1 h-3 w-3 shrink-0" /></Link><p className="text-xs text-muted-foreground">Card {item.cardId} · {item.age}</p><p className="mt-1 text-sm">{money(item.creditLimit)} limit · {money(item.price)}</p></div>
                     </div>
-                    <p className="mt-2 text-xs text-muted-foreground">Buy by {item.purchaseDeadline} · Reports {item.firstReportingPeriod} · {item.reportingPeriod}</p>
+                    <p className="mt-2 text-xs text-muted-foreground">Buy by {item.purchaseDeadline} · Reports {item.firstReportingPeriod} · Reporting period: {item.reportingPeriod}</p>
                   </li>)}
                   {!bundle.complete && <li className="py-4 text-sm text-muted-foreground">Not enough eligible listings for this selection. Ask us about alternatives.</li>}
                 </ul>

@@ -84,6 +84,7 @@ const TradelineCard = ({
           <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-accent" />
           <span className="truncate">Reports {tradeline.firstReportingPeriod}</span>
         </p>
+        <p className="text-xs text-muted-foreground">Reporting period: {tradeline.reportingPeriod}</p>
       </div>
 
       <dl className="col-span-2 grid grid-cols-3 gap-2 lg:col-span-3">
