@@ -477,7 +477,27 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      verified_tradeline_catalog: {
+        Row: {
+          listing_id: string
+          slug: string
+          bank_name: string
+          card_name: string
+          card_id: string
+          credit_limit: number
+          date_opened: string
+          price: number
+          availability: number
+          purchase_deadline: string
+          supplier_deadline: string
+          reporting_start: string
+          reporting_end: string
+          verified_at: string
+          verified_until: string
+          admin_approved: boolean
+        }
+        Relationships: []
+      }
     }
     Functions: {
       apply_verified_payment_event: {

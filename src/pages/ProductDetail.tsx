@@ -51,7 +51,7 @@ const ProductDetail = () => {
   const cardId = searchParams.get("card_id") ?? undefined;
   const { addToCart } = useCart();
   const { toast } = useToast();
-  const { inventory, isPending, error } = useTradelineInventory();
+  const { inventory, isPending, error, refetch } = useTradelineInventory();
 
   const tradeline = useMemo(() => {
     if (slug) {
@@ -64,11 +64,15 @@ const ProductDetail = () => {
     return undefined;
   }, [slug, cardId, inventory]);
 
+  if (isPending || error) {
+    return <div className="min-h-screen bg-background"><Navigation /><main className="container py-24 space-y-4">{isPending ? <p role="status">Loading verified listing…</p> : <><p role="alert">Current listing could not be verified.</p><Button variant="outline" onClick={() => void refetch()}>Retry</Button></>}</main><Footer /></div>;
+  }
   if (!tradeline) {
     return <NotFound />;
   }
 
   const handleAddToCart = () => {
+    if (isDeadlineExpired(tradeline.purchaseDeadline) || tradeline.status === "sold-out") return;
     addToCart({
       id: tradeline.id,
       type: "tradeline",
@@ -142,9 +146,9 @@ const ProductDetail = () => {
                   <ShieldCheck className="h-6 w-6" />
                 </div>
                 <div>
-                  <div className="font-semibold text-foreground">America's Trusted Tradeline Supplier</div>
+                  <div className="font-semibold text-foreground">Supplier-confirmed inventory</div>
                   <div className="text-sm text-muted-foreground">
-                    Guaranteed posting · No late payments · 15% or lower utilization
+                    Reporting dates are estimates. Credit results and posting are not guaranteed.
                   </div>
                 </div>
               </div>

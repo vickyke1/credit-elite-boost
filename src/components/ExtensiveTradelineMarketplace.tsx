@@ -24,7 +24,7 @@ const ExtensiveTradelineMarketplace = () => {
   const toggleCompare = (id: string) =>
     setCompareIds((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : ids.length >= 4 ? ids : [...ids, id]));
 
-  const { inventory: allTradelines, isPending, error } = useTradelineInventory();
+  const { inventory: allTradelines, isPending, error, refetch } = useTradelineInventory();
 
   const filteredAndSortedTradelines = useMemo(() => {
     const filtered = allTradelines.filter(tradeline => {
@@ -34,7 +34,6 @@ const ExtensiveTradelineMarketplace = () => {
       const matchesFilter = filterBy === "all" || 
                            (filterBy === "available" && tradeline.status === "available" && !isDeadlineExpired(tradeline.purchaseDeadline)) ||
                            (filterBy === "limited" && tradeline.status === "limited" && !isDeadlineExpired(tradeline.purchaseDeadline)) ||
-                           (filterBy === "expired" && isDeadlineExpired(tradeline.purchaseDeadline)) ||
                            (filterBy === "upcoming" && !isDeadlineExpired(tradeline.purchaseDeadline)) ||
                            (filterBy === "high-limit" && tradeline.creditLimit >= 25000) ||
                            (filterBy === "aged" && tradeline.ageInYears >= 8);
@@ -61,14 +60,14 @@ const ExtensiveTradelineMarketplace = () => {
     return filtered;
   }, [allTradelines, searchTerm, sortBy, filterBy]);
 
-  const paginatedTradelines = useMemo(() => {
-    const startIndex = (currentPage - 1) * itemsPerPage;
-    return filteredAndSortedTradelines.slice(startIndex, startIndex + itemsPerPage);
-  }, [filteredAndSortedTradelines, currentPage]);
-
   const totalPages = Math.ceil(filteredAndSortedTradelines.length / itemsPerPage);
+  const displayPage = Math.max(1, Math.min(currentPage, totalPages));
+  const paginatedTradelines = useMemo(() => {
+    const startIndex = (displayPage - 1) * itemsPerPage;
+    return filteredAndSortedTradelines.slice(startIndex, startIndex + itemsPerPage);
+  }, [filteredAndSortedTradelines, displayPage]);
   const totalLimit = allTradelines.reduce((sum, tradeline) => sum + tradeline.creditLimit, 0);
-  const startingPrice = Math.min(...allTradelines.map((tradeline) => tradeline.price));
+  const startingPrice = allTradelines.length ? allTradelines.reduce((min, tradeline) => Math.min(min, tradeline.price), Infinity) : null;
 
   return (
     <section className="min-h-screen bg-background pb-16 pt-8 md:pt-12">
@@ -94,15 +93,15 @@ const ExtensiveTradelineMarketplace = () => {
           <div className="mt-8 grid grid-cols-3 gap-3 border-t border-border pt-6 md:mt-0 md:min-w-[420px] md:border-l md:border-t-0 md:pl-8 md:pt-0">
             <div>
               <div className="text-xs text-muted-foreground">Available</div>
-              <div className="mt-1 text-xl font-bold text-foreground">{allTradelines.filter(t => t.status !== "sold-out" && !isDeadlineExpired(t.purchaseDeadline)).length.toLocaleString()}</div>
+              <div className="mt-1 text-xl font-bold text-foreground">{isPending || error ? "—" : allTradelines.length.toLocaleString()}</div>
             </div>
             <div>
               <div className="text-xs text-muted-foreground">Total Limit</div>
-              <div className="mt-1 text-xl font-bold text-primary">${(totalLimit / 1_000_000).toFixed(1)}M</div>
+              <div className="mt-1 text-xl font-bold text-primary">{isPending || error ? "—" : `${(totalLimit / 1_000_000).toFixed(1)}M`}</div>
             </div>
             <div>
               <div className="text-xs text-muted-foreground">From</div>
-              <div className="mt-1 text-xl font-bold text-accent">${startingPrice}</div>
+              <div className="mt-1 text-xl font-bold text-accent">{startingPrice === null ? "—" : `${startingPrice.toLocaleString()}`}</div>
             </div>
           </div>
         </div>
@@ -124,7 +123,7 @@ const ExtensiveTradelineMarketplace = () => {
           </div>
         </aside>
 
-        <TradelineAdvisor tradelines={allTradelines} onCompare={(ids) => { setCompareIds(ids); setCompareOpen(true); }} />
+        {!isPending && !error && allTradelines.length > 0 && <TradelineAdvisor tradelines={allTradelines} onCompare={(ids) => { setCompareIds(ids); setCompareOpen(true); }} />}
 
         {/* Search and Filters */}
         <div>
@@ -135,12 +134,12 @@ const ExtensiveTradelineMarketplace = () => {
             setSortBy={(value) => { setSortBy(value); setCurrentPage(1); }}
             filterBy={filterBy}
             setFilterBy={(value) => { setFilterBy(value); setCurrentPage(1); }}
-            resultCount={filteredAndSortedTradelines.length}
+            resultCount={isPending || error ? null : filteredAndSortedTradelines.length}
           />
         </div>
 
         {/* Tradeline Product Cards */}
-        {isPending ? <p role="status" className="text-muted-foreground">Loading purchase deadlines…</p> : error ? <p role="alert" className="text-destructive">Could not load current deadlines. Please refresh before ordering.</p> : <TradelineGrid tradelines={paginatedTradelines} compareIds={compareIds} onToggleCompare={toggleCompare} />}
+        {isPending ? <p role="status" className="text-muted-foreground">Loading verified inventory…</p> : error ? <div role="alert" className="space-y-3"><p className="text-destructive">Current stock could not be verified. Please retry.</p><Button variant="outline" onClick={() => void refetch()}>Retry</Button></div> : !paginatedTradelines.length ? <p role="status" className="text-muted-foreground">{allTradelines.length ? "No tradelines match these filters." : "No verified active tradelines are currently available."}</p> : <TradelineGrid tradelines={paginatedTradelines} compareIds={compareIds} onToggleCompare={toggleCompare} />}
 
         {compareIds.length > 0 && (
           <div className="sticky bottom-4 z-30 mx-auto mt-4 flex max-w-full flex-wrap items-center justify-center gap-2 rounded-lg border border-primary/40 bg-card px-4 py-2 shadow-elevated">
@@ -162,7 +161,7 @@ const ExtensiveTradelineMarketplace = () => {
 
         {/* Pagination */}
         <TradelinePagination
-          currentPage={currentPage}
+          currentPage={displayPage}
           totalPages={totalPages}
           onPageChange={setCurrentPage}
         />

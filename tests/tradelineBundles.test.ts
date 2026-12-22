@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { buildTradelineBundles } from "../src/lib/tradelineBundles";
-import { generateTradelines } from "../src/utils/tradelineData";
+import { generateTradelines } from "./fixtures/tradelineData";
 
 const inventory = generateTradelines().map(item => ({ ...item, purchaseDeadline: "12/31/2026" }));
 

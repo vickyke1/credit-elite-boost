@@ -9,7 +9,7 @@ interface TradelineFiltersProps {
   setSortBy: (sort: string) => void;
   filterBy: string;
   setFilterBy: (filter: string) => void;
-  resultCount: number;
+  resultCount: number | null;
 }
 
 export const TradelineFilters = ({
@@ -58,7 +58,6 @@ export const TradelineFilters = ({
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All Tradelines</SelectItem>
-            <SelectItem value="expired">Expired Deadlines</SelectItem>
             <SelectItem value="upcoming">Upcoming Deadlines</SelectItem>
             <SelectItem value="available">Available Only</SelectItem>
             <SelectItem value="limited">Limited Availability</SelectItem>
@@ -71,7 +70,7 @@ export const TradelineFilters = ({
         <div className="flex min-h-11 items-center justify-center gap-2 border border-primary/20 bg-primary/5 px-4 py-2">
           <span className="status-dot h-2 w-2 rounded-full bg-accent" />
           <span className="text-sm font-medium text-foreground">
-            <span className="font-bold text-primary">{resultCount.toLocaleString()}</span> tradelines found
+            <span className="font-bold text-primary">{resultCount === null ? "—" : resultCount.toLocaleString()}</span> tradelines found
           </span>
         </div>
       </div>

@@ -78,6 +78,13 @@
       "when": 1795791095079,
       "tag": "0010_tradeline_admin_approval",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797974400000,
+      "tag": "0011_verified_tradeline_catalog",
+      "breakpoints": true
     }
   ]
 }
