@@ -15,7 +15,7 @@ export function useTradelineInventory(includeInactive = false) {
   }, []);
   const query = useQuery({
     queryKey: [...deadlineQueryKey, includeInactive ? "admin" : "public", today],
-    queryFn: async ({ signal }) => {
+    queryFn: ({ signal }) => {
       return loadInventoryPages<VerifiedTradelineRow>(async after => {
         let page = supabase.from("verified_tradeline_catalog").select(columns)
           .order("listing_id").limit(500).abortSignal(signal);

@@ -20,10 +20,10 @@ for (const count of [3500, 5000]) {
   test(`reads all ${count} verified test rows through a capped, ordered API`, async () => {
     const source = Array.from({ length: count }, (_, i) => row(i + 1));
     let calls = 0;
-    const rows = await loadInventoryPages(async after => {
+    const rows = await loadInventoryPages(after => {
       calls++;
       const start = after ? source.findIndex(item => item.listing_id === after) + 1 : 0;
-      return source.slice(start, start + 137); // deliberately below requested 500
+      return Promise.resolve(source.slice(start, start + 137)); // deliberately below requested 500
     });
     assert.equal(rows.length, count);
     assert.equal(getInventory(rows, today).inventory.length, count);
@@ -32,12 +32,12 @@ for (const count of [3500, 5000]) {
   });
 }
 test("empty source is genuinely empty; no synthetic fallback", async () => {
-  assert.deepEqual(getInventory(await loadInventoryPages(async () => []), today), { inventory: [], allInventory: [] });
+  assert.deepEqual(getInventory(await loadInventoryPages(() => Promise.resolve([])), today), { inventory: [], allInventory: [] });
 });
 test("duplicate, out-of-order and partial pages fail closed", async () => {
-  await assert.rejects(loadInventoryPages(async () => [row(1)]), /duplicated/);
-  await assert.rejects(loadInventoryPages(async () => [row(2), row(1)]), /out of order/);
-  await assert.rejects(loadInventoryPages(async after => { if (after) throw new Error("offline"); return [row(1)]; }), /offline/);
+  await assert.rejects(loadInventoryPages(() => Promise.resolve([row(1)])), /duplicated/);
+  await assert.rejects(loadInventoryPages(() => Promise.resolve([row(2), row(1)])), /out of order/);
+  await assert.rejects(loadInventoryPages(after => after ? Promise.reject(new Error("offline")) : Promise.resolve([row(1)])), /offline/);
 });
 test("only approved, current, in-stock and valid records are active", () => {
   const items = [
