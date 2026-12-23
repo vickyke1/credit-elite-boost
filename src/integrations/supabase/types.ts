@@ -27,6 +27,7 @@ export type Database = {
           sku: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           category: string
           compliance_note?: string | null
@@ -67,6 +68,7 @@ export type Database = {
           subject: string
           user_agent: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -104,6 +106,7 @@ export type Database = {
           reason: string
           to_status: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           from_status?: string | null
@@ -138,6 +141,7 @@ export type Database = {
           price_usd: number
           sku: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           name: string
@@ -186,6 +190,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           fulfilled_at?: string | null
@@ -229,9 +234,10 @@ export type Database = {
           payment_status: string | null
           provider: string
           provider_event_key: string
-          raw: Json
+          raw: NonNullable<Json>
           verified: boolean
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -240,7 +246,7 @@ export type Database = {
           payment_status?: string | null
           provider: string
           provider_event_key: string
-          raw: Json
+          raw: NonNullable<Json>
           verified: boolean
         }
         Update: {
@@ -251,7 +257,7 @@ export type Database = {
           payment_status?: string | null
           provider?: string
           provider_event_key?: string
-          raw?: Json
+          raw?: NonNullable<Json>
           verified?: boolean
         }
         Relationships: [
@@ -279,6 +285,7 @@ export type Database = {
           telegram: string
           telegram_message_id: number | null
         }
+        ComputedFields: never
         Insert: {
           consent: boolean
           created_at?: string
@@ -319,6 +326,7 @@ export type Database = {
           key: string
           user_agent: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           created_at?: string
@@ -345,6 +353,7 @@ export type Database = {
           message_id: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           id?: boolean
           message_id?: number | null
@@ -362,16 +371,17 @@ export type Database = {
           chat_id: number
           created_at: string
           inquiry_id: string | null
-          raw_update: Json
+          raw_update: NonNullable<Json>
           text: string | null
           update_id: number
           user_id: number | null
         }
+        ComputedFields: never
         Insert: {
           chat_id: number
           created_at?: string
           inquiry_id?: string | null
-          raw_update: Json
+          raw_update: NonNullable<Json>
           text?: string | null
           update_id: number
           user_id?: number | null
@@ -380,7 +390,7 @@ export type Database = {
           chat_id?: number
           created_at?: string
           inquiry_id?: string | null
-          raw_update?: Json
+          raw_update?: NonNullable<Json>
           text?: string | null
           update_id?: number
           user_id?: number | null
@@ -404,6 +414,7 @@ export type Database = {
           previous_deadline: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           administrator: string
           id?: string
@@ -438,6 +449,7 @@ export type Database = {
           listing_id: string
           purchase_deadline: string
         }
+        ComputedFields: never
         Insert: {
           admin_approved?: boolean
           approved_at?: string | null
@@ -461,6 +473,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -477,27 +490,7 @@ export type Database = {
       }
     }
     Views: {
-      verified_tradeline_catalog: {
-        Row: {
-          listing_id: string
-          slug: string
-          bank_name: string
-          card_name: string
-          card_id: string
-          credit_limit: number
-          date_opened: string
-          price: number
-          availability: number
-          purchase_deadline: string
-          supplier_deadline: string
-          reporting_start: string
-          reporting_end: string
-          verified_at: string
-          verified_until: string
-          admin_approved: boolean
-        }
-        Relationships: []
-      }
+      [_ in never]: never
     }
     Functions: {
       apply_verified_payment_event: {
