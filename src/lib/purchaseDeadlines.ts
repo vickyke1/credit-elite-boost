@@ -3,9 +3,12 @@ import type { Tradeline } from "../utils/tradelineData";
 export const utcToday = () => new Date().toISOString().slice(0, 10);
 
 export function deadlineISO(value: string): string {
-  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
-  const [month, day, year] = value.split("/");
-  return `${year}-${month}-${day}`;
+  if (typeof value !== "string") return "";
+  const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value);
+  const iso = match ? `${match[3]}-${match[1]}-${match[2]}` : value;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return "";
+  const time = Date.parse(iso + "T00:00:00Z");
+  return Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === iso ? iso : "";
 }
 
 export function displayDeadline(value: string): string {

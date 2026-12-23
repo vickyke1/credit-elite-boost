@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export default function ListingApprovalManager() {
-  const { allInventory, data, isPending, error } = useTradelineInventory();
+  const { allInventory, data, isPending, error } = useTradelineInventory(true);
   const client = useQueryClient();
   const [view, setView] = useState("pending");
   const [search, setSearch] = useState("");
@@ -32,7 +32,7 @@ export default function ListingApprovalManager() {
       const ids = [...selected].filter(id => stored.has(id));
       const { data: count, error: rpcError } = await supabase.rpc("set_tradeline_approval", { p_listing_ids: ids, p_approved: approve });
       if (rpcError) throw rpcError;
-      setMessage(`${count} listing${count === 1 ? "" : "s"} ${approve ? "approved and now in the shop" : "removed from the shop"}.`);
+      setMessage(`${count} listing${count === 1 ? "" : "s"} ${approve ? "approved (visible only while verified and in stock)" : "removed from the shop"}.`);
       setSelected(new Set());
       await client.invalidateQueries({ queryKey: deadlineQueryKey });
     } catch (cause) { setMessage(cause instanceof Error ? cause.message : "Update failed."); }
@@ -43,7 +43,7 @@ export default function ListingApprovalManager() {
 
   return <section className="space-y-5" aria-label="Listing approval">
     <h2 className="text-xl font-semibold">Approve Listings for Sale</h2>
-    <p className="text-sm text-muted-foreground">Only approved listings appear in the shop inventory.</p>
+    <p className="text-sm text-muted-foreground">Approval is only one requirement: supplier-confirmed stock, valid verification and deadlines are also required.</p>
     {isPending ? <Loader2 className="h-6 w-6 animate-spin" /> : error ? <p role="alert" className="text-destructive">Could not load listings.</p> : <>
       <div className="flex flex-wrap items-center gap-3">
         <Tabs value={view} onValueChange={v => { setView(v); setPage(1); setSelected(new Set()); }}><TabsList>

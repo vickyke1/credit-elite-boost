@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { applyPurchaseDeadlines, extendedDeadline, isDeadlineExpired } from "../src/lib/purchaseDeadlines";
-import { generateTradelines } from "../src/utils/tradelineData";
+import { generateTradelines } from "./fixtures/tradelineData";
 
 test("expired deadlines are strictly earlier than today, not today itself", () => {
   expect(isDeadlineExpired("10/27/2026", "2026-10-28")).toBe(true);

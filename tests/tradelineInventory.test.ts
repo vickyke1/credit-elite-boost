@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { generateTradelines, getTradelineBySlug } from "../src/utils/tradelineData";
+import { generateTradelines, getTradelineBySlug } from "./fixtures/tradelineData";
 
 test("adds 1,000 listings to the existing 1,500 without duplicate identifiers", () => {
   const inventory = generateTradelines();
