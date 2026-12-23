@@ -488,9 +488,101 @@ export type Database = {
         }
         Relationships: []
       }
+      verified_tradeline_inventory: {
+        Row: {
+          availability: number
+          bank_name: string
+          card_id: string
+          card_name: string
+          credit_limit: number
+          date_opened: string
+          listing_id: string
+          price: number
+          reporting_end: string
+          reporting_start: string
+          slug: string
+          source_reference: string
+          supplier_deadline: string
+          verified_at: string
+          verified_until: string
+        }
+        ComputedFields: never
+        Insert: {
+          availability: number
+          bank_name: string
+          card_id: string
+          card_name: string
+          credit_limit: number
+          date_opened: string
+          listing_id: string
+          price: number
+          reporting_end: string
+          reporting_start: string
+          slug: string
+          source_reference: string
+          supplier_deadline: string
+          verified_at: string
+          verified_until: string
+        }
+        Update: {
+          availability?: number
+          bank_name?: string
+          card_id?: string
+          card_name?: string
+          credit_limit?: number
+          date_opened?: string
+          listing_id?: string
+          price?: number
+          reporting_end?: string
+          reporting_start?: string
+          slug?: string
+          source_reference?: string
+          supplier_deadline?: string
+          verified_at?: string
+          verified_until?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "verified_tradeline_inventory_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: true
+            referencedRelation: "tradeline_purchase_deadlines"
+            referencedColumns: ["listing_id"]
+          },
+        ]
+      }
     }
     Views: {
-      [_ in never]: never
+      verified_tradeline_catalog: {
+        Row: {
+          admin_approved: boolean | null
+          availability: number | null
+          bank_name: string | null
+          card_id: string | null
+          card_name: string | null
+          credit_limit: number | null
+          date_opened: string | null
+          listing_id: string | null
+          price: number | null
+          purchase_deadline: string | null
+          reporting_end: string | null
+          reporting_start: string | null
+          slug: string | null
+          supplier_deadline: string | null
+          verified_at: string | null
+          verified_until: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "verified_tradeline_inventory_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: true
+            referencedRelation: "tradeline_purchase_deadlines"
+            referencedColumns: ["listing_id"]
+          },
+        ]
+      }
     }
     Functions: {
       apply_verified_payment_event: {
