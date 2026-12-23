@@ -58,15 +58,15 @@ test("expires at the next UTC day, including verification expiry", () => {
   assert.equal(isActiveRow(row(1), "2026-12-23"), false);
   assert.equal(isActiveRow(row(1, {purchase_deadline:"2026-12-23"}), "2026-12-23"), false);
 });
-test("maps supplier dates, inclusive reporting duration, age and actual pricing", () => {
+test("maps supplier dates, requested reporting range, age and actual pricing", () => {
   const t = toTradeline(row(1), today);
-  assert.equal(t.reportingPeriod, "5 days");
+  assert.equal(t.reportingPeriod, "1 day–2 weeks");
   assert.equal(t.firstReportingPeriod, "12/23/2026 – 12/27/2026");
   assert.equal(t.purchaseDeadline, "12/22/2026");
   assert.equal(t.age, "10y 0m");
   assert.equal(t.price, 300.5);
-  assert.equal(toTradeline(row(2, {reporting_end: "2026-12-23"}), today).reportingPeriod, "1 day");
-  assert.equal(toTradeline(row(3, {reporting_end: "2027-01-05"}), today).reportingPeriod, "14 days");
+  assert.equal(toTradeline(row(2, {reporting_end: "2026-12-23"}), today).reportingPeriod, "1 day–2 weeks");
+  assert.equal(toTradeline(row(3, {reporting_end: "2027-01-05"}), today).reportingPeriod, "1 day–2 weeks");
 });
 test("duplicate identifiers are rejected", () => {
   for (const overrides of [{listing_id: "TL0001"}, {card_id: "test-card-1"}, {slug: "test-bank-1"}]) {

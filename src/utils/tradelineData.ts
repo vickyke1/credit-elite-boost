@@ -17,5 +17,7 @@ export interface Tradeline {
   status: 'available' | 'limited' | 'sold-out';
 }
 
+export const REPORTING_PERIOD_RANGE = "1 day–2 weeks";
+
 export const getProductUrl = (tradeline: Tradeline): string =>
   `/product/${tradeline.slug}?card_id=${tradeline.cardId}`;

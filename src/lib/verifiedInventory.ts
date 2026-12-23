@@ -1,4 +1,4 @@
-import type { Tradeline } from "../utils/tradelineData";
+import { REPORTING_PERIOD_RANGE, type Tradeline } from "../utils/tradelineData";
 
 export type VerifiedTradelineRow = {
   listing_id: string;
@@ -19,7 +19,6 @@ export type VerifiedTradelineRow = {
   admin_approved: boolean;
 };
 
-const dayMs = 86400000;
 export const todayUTC = () => new Date().toISOString().slice(0, 10);
 const parseDate = (value: string) => {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return NaN;
@@ -57,12 +56,11 @@ export function toTradeline(row: VerifiedTradelineRow, today = todayUTC()): Trad
   const now = new Date(today + "T00:00:00Z");
   const months = Math.max(0, (now.getUTCFullYear() - opened.getUTCFullYear()) * 12 +
     now.getUTCMonth() - opened.getUTCMonth() - Number(now.getUTCDate() < opened.getUTCDate()));
-  const reportingDays = (parseDate(row.reporting_end) - parseDate(row.reporting_start)) / dayMs + 1;
   return {
     id: row.listing_id, slug: row.slug, bankName: row.bank_name, cardName: row.card_name,
     cardId: row.card_id, creditLimit: row.credit_limit, dateOpened: displayDate(row.date_opened),
     purchaseDeadline: displayDate(row.purchase_deadline),
-    reportingPeriod: `${reportingDays} day${reportingDays === 1 ? "" : "s"}`,
+    reportingPeriod: REPORTING_PERIOD_RANGE,
     firstReportingPeriod: `${displayDate(row.reporting_start)} – ${displayDate(row.reporting_end)}`,
     availability: row.availability, price: row.price, age: `${Math.floor(months / 12)}y ${months % 12}m`,
     ageInYears: months / 12,

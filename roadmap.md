@@ -4,7 +4,7 @@
 
 - [x] Add admin-only purchase deadline selection, preview, bulk extensions and audit history; synchronize inventory views; seven date/inventory tests and simulated preview/cancel checks passed.
 - [x] Save and read back all 2,500 deadlines; verified shop/detail views and live non-admin update rejection (403), with no product data changes.
-- [ ] Apply a 14-day extension to all expired purchase deadlines through the admin preview and confirmation — awaiting an account with admin access; the target date is calculated from the current UTC date, and no live deadline rows have been changed.
+- [ ] Revisit expired purchase deadlines after supplier-verified listings are available and an administrator can confirm the audited preview — currently 1,414 expired deadline rows have no matching supplier-verified records, and the signed-in account is not an administrator; no live dates were changed.
 
 - [x] Connect Buyers to new paid-order Telegram chats and editable follow-up drafts; four regression tests and simulated browser flow passed without changing payment records.
 - [ ] Verify buyer follow-up with an actual confirmed payment as an administrator — blocked: current requesting account lacks admin access; no real payment executed.
