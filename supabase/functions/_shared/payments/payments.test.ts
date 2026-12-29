@@ -39,6 +39,17 @@ Deno.test("valid NOWPayments signature verifies, tampered body fails", async () 
   assertEquals(await verifyNowPaymentsSignature(JSON.stringify(body), null, "secret"), null);
 });
 
+Deno.test("canonical signature sorting preserves nested __proto__ payload fields", async () => {
+  const raw = '{"payment_id":123,"__proto__":{"untrusted":"value"},"metadata":{"__proto__":{"nested":true},"order_id":"o"}}';
+  const parsed = JSON.parse(raw);
+  const sorted = sortKeys(parsed) as Record<string, unknown>;
+  assert(Object.hasOwn(sorted, "__proto__"));
+  assert(Object.hasOwn(sorted.metadata as Record<string, unknown>, "__proto__"));
+  assertEquals(({} as { untrusted?: string }).untrusted, undefined);
+  const signature = await hmacSha512Hex("test-only-secret", JSON.stringify(sorted));
+  assert(await verifyNowPaymentsSignature(raw, signature, "test-only-secret"));
+});
+
 Deno.test("provider reconciliation rejects changed invoice, network, amount and status", async () => {
   const originalFetch = globalThis.fetch;
   const originalKey = Deno.env.get("NOWPAYMENTS_API_KEY");

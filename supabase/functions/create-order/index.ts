@@ -2,6 +2,8 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { z } from "npm:zod@3.23.8";
 import { activeProvider } from "../_shared/payments/registry.ts";
+import { getTrustedClientIp } from "../_shared/client-ip.ts";
+import { getAllowedCheckoutOrigin } from "../_shared/checkout-origin.ts";
 
 const schema = z.object({
   skus: z.array(z.string().trim().min(1).max(120)).min(1).max(10),
@@ -9,7 +11,6 @@ const schema = z.object({
   returnOrigin: z.string().url().optional(),
 });
 const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-const allowedOrigins = ["https://cpncreditboost.com", "https://www.cpncreditboost.com", "https://credit-elite-boost.lovable.app"];
 const errors: Record<string, [string, number]> = {
   item_not_available: ["One or more items aren't available for online checkout yet. Message us on Telegram to order.", 409],
   sold_out: ["One of these items just sold out.", 409],
@@ -41,7 +42,7 @@ Deno.serve(async (req) => {
     const { data } = await admin.auth.getUser(auth.slice(7));
     userId = data.user?.id ?? null;
   }
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const ip = getTrustedClientIp(req) || "unknown";
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${key}:${ip}`));
   const ipHash = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
 
@@ -55,7 +56,7 @@ Deno.serve(async (req) => {
     return reply({ error: "We couldn't start checkout. Please try again." }, 500);
   }
   const { data: order } = await admin.from("orders").select("total_usd").eq("id", orderId).single();
-  const origin = parsed.data.returnOrigin && allowedOrigins.some((o) => parsed.data.returnOrigin!.startsWith(o)) ? new URL(parsed.data.returnOrigin).origin : allowedOrigins[0];
+  const origin = getAllowedCheckoutOrigin(parsed.data.returnOrigin);
   try {
     const invoice = await provider.createInvoice({
       orderId, amountUsd: Number(order!.total_usd), description: `CpnCreditBoost order ${orderId.slice(0, 8)}`,

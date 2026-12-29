@@ -1,5 +1,9 @@
 # Roadmap
 
+## Security follow-up (2026-12-29)
+- [ ] Deploy the hardened CNX PRO alert Worker from `cnx-pro/telegram-worker/worker.js`; parser tests pass, but this separate Worker has no project deployment config and still needs an owner-side Cloudflare release.
+- [ ] Confirm whether the public AI tradeline advisor should require Member Access; its endpoint remains public until the owner approves that user-facing restriction.
+
 - [x] Create three pre-made authorized-user tradeline bundles from existing listings, linked from the shop; three automated checks and desktop/mobile guest cart selection passed without changing product approval.
 
 - [x] Add admin-only purchase deadline selection, preview, bulk extensions and audit history; synchronize inventory views; seven date/inventory tests and simulated preview/cancel checks passed.

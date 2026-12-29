@@ -1,5 +1,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.50.3';
+import { getTrustedClientIp } from '../_shared/client-ip.ts';
+import { isValidContactEmail } from '../_shared/contact-validation.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -36,18 +38,15 @@ function checkRateLimit(ip: string): boolean {
   return true;
 }
 
-function validateEmail(email: string): boolean {
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  return emailRegex.test(email) && email.length <= 254;
-}
-
-function validateName(name: string): boolean {
+function validateName(name: unknown): name is string {
+  if (typeof name !== 'string' || name.length > 50) return false;
   const nameRegex = /^[a-zA-Z\s\-']+$/;
   return name.length >= 1 && name.length <= 50 && nameRegex.test(name);
 }
 
-function validatePhone(phone: string): boolean {
-  if (!phone) return true; // Optional field
+function validatePhone(phone: unknown): phone is string | undefined | null {
+  if (phone === undefined || phone === null || phone === '') return true; // Optional field
+  if (typeof phone !== 'string' || phone.length > 20) return false;
   const phoneRegex = /^\+?[\d\s\-\(\)]{10,}$/;
   return phone.length <= 20 && phoneRegex.test(phone);
 }
@@ -71,13 +70,10 @@ serve(async (req) => {
 
   try {
     // Get client IP for rate limiting
-    const clientIP = req.headers.get('x-forwarded-for')?.split(',')[0] || 
-                     req.headers.get('x-real-ip') || 
-                     'unknown';
+    const clientIP = getTrustedClientIp(req) || 'unknown';
     
     // Check rate limit
     if (!checkRateLimit(clientIP)) {
-      console.log('Rate limit exceeded for IP:', clientIP);
       return new Response(
         JSON.stringify({ error: 'Too many requests. Please try again in an hour.' }),
         { status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -85,7 +81,24 @@ serve(async (req) => {
     }
 
     // Parse and validate request body
-    const data: ContactFormData = await req.json();
+    const raw = await req.text();
+    if (raw.length > 10000) {
+      return new Response(JSON.stringify({ error: 'Request is too large' }), {
+        status: 413, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+    let value: unknown;
+    try { value = JSON.parse(raw); } catch {
+      return new Response(JSON.stringify({ error: 'Invalid request' }), {
+        status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+    if (!value || typeof value !== 'object' || Array.isArray(value)) {
+      return new Response(JSON.stringify({ error: 'Invalid request' }), {
+        status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+    const data = value as Partial<ContactFormData>;
 
     // Validate all fields
     if (!validateName(data.firstName)) {
@@ -102,7 +115,7 @@ serve(async (req) => {
       );
     }
 
-    if (!validateEmail(data.email)) {
+    if (!isValidContactEmail(data.email)) {
       return new Response(
         JSON.stringify({ error: 'Invalid email address' }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -116,14 +129,14 @@ serve(async (req) => {
       );
     }
 
-    if (!data.subject || data.subject.length < 3 || data.subject.length > 200) {
+    if (typeof data.subject !== 'string' || data.subject.length < 3 || data.subject.length > 200) {
       return new Response(
         JSON.stringify({ error: 'Subject must be between 3 and 200 characters' }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
-    if (!data.message || data.message.length < 10 || data.message.length > 2000) {
+    if (typeof data.message !== 'string' || data.message.length < 10 || data.message.length > 2000) {
       return new Response(
         JSON.stringify({ error: 'Message must be between 10 and 2000 characters' }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -169,8 +182,6 @@ serve(async (req) => {
         { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
-
-    console.log('Contact form submitted successfully from:', sanitizedData.email);
 
     return new Response(
       JSON.stringify({ 

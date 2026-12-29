@@ -1,5 +1,6 @@
 import { serve } from 'https://deno.land/std@0.190.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.50.3';
+import { getTrustedClientIp } from '../_shared/client-ip.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -47,21 +48,32 @@ serve(async (req) => {
       serviceRoleKey
     );
 
-    const { action, identifier }: RateLimitRequest = await req.json();
-    
-    if (!action || !identifier) {
+    const raw = await req.text();
+    if (raw.length > 2000) {
+      return new Response(JSON.stringify({ error: 'Invalid request' }), {
+        status: 413, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+    let input: unknown;
+    try { input = JSON.parse(raw); } catch {
+      return new Response(JSON.stringify({ error: 'Invalid request' }), {
+        status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+    const { action, identifier } = (input && typeof input === 'object' && !Array.isArray(input))
+      ? input as Partial<RateLimitRequest>
+      : {};
+    if (typeof action !== 'string' || typeof identifier !== 'string' ||
+        identifier.trim().length < 3 || identifier.trim().length > 254 || /[\u0000-\u001f\u007f]/.test(identifier)) {
       return new Response(
-        JSON.stringify({ error: 'Missing required parameters' }),
+        JSON.stringify({ error: 'Invalid request' }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
     // Get client IP for additional tracking
-    const clientIP = req.headers.get('x-forwarded-for') || req.headers.get('x-real-ip') || 'unknown';
+    const clientIP = getTrustedClientIp(req) || 'unknown';
     const userAgent = req.headers.get('user-agent') || 'unknown';
-    
-    // Enhanced identifier that includes IP for better tracking
-    const enhancedKey = `${action}:${identifier}:${clientIP}`;
 
     const config = RATE_LIMITS[action];
     if (!config) {
@@ -73,16 +85,18 @@ serve(async (req) => {
 
     const now = Date.now();
     const windowStart = now - config.windowMs;
-    const key = enhancedKey;
+    const normalizedIdentifier = identifier.trim().toLowerCase();
+    const key = `${action}:${normalizedIdentifier}:${clientIP}`;
 
     // Get recent attempts from a hypothetical rate_limits table
     // For now, we'll use a simple in-memory approach with KV storage
     const { data: attempts, error } = await supabase
       .from('rate_limits')
-      .select('*')
+      .select('created_at')
       .eq('key', key)
       .gte('created_at', new Date(windowStart).toISOString())
-      .order('created_at', { ascending: false });
+      .order('created_at', { ascending: false })
+      .limit(config.maxAttempts);
 
     if (error && error.code !== 'PGRST116') { // PGRST116 is "table not found"
       console.error('Database error:', error);
@@ -99,13 +113,8 @@ serve(async (req) => {
     if (lastAttempt && recentAttempts.length >= config.maxAttempts) {
       const timeSinceLastAttempt = now - new Date(lastAttempt.created_at).getTime();
       if (timeSinceLastAttempt < config.blockDurationMs) {
-        const remainingTime = Math.ceil((config.blockDurationMs - timeSinceLastAttempt) / 1000 / 60);
         return new Response(
-          JSON.stringify({ 
-            blocked: true, 
-            remainingMinutes: remainingTime,
-            message: `Too many attempts. Try again in ${remainingTime} minutes.`
-          }),
+          JSON.stringify({ blocked: true, message: 'Too many attempts. Please try again later.' }),
           { status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         );
       }
@@ -117,7 +126,7 @@ serve(async (req) => {
       .insert({ 
         key, 
         action, 
-        identifier, 
+        identifier: normalizedIdentifier,
         ip_address: clientIP,
         user_agent: userAgent,
         created_at: new Date().toISOString() 
@@ -136,10 +145,7 @@ serve(async (req) => {
       .lt('created_at', new Date(windowStart).toISOString());
 
     return new Response(
-      JSON.stringify({ 
-        allowed: true, 
-        remaining: Math.max(0, config.maxAttempts - recentAttempts.length - 1)
-      }),
+      JSON.stringify({ allowed: true }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
 

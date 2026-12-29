@@ -23,22 +23,29 @@ const MDV2_SPECIALS = /[_*[\]()~`>#+\-=|{}.!\\]/g;
 const esc = (s) => String(s).replace(MDV2_SPECIALS, "\\$&");
 const escCode = (s) => String(s).replace(/[\\`]/g, "\\$&");
 
-function parseCnxAlert(text) {
+export function parseCnxAlert(text) {
   const parts = text.split("|").map((p) => p.trim());
   if (parts.length < 4) return null;
 
-  const head = parts[0].match(/^(.*?)\s+(LONG|SHORT)$/i);
-  if (!head) return null;
+  const header = parts[0].trim().split(/\s+/);
+  const direction = header.pop()?.toUpperCase();
+  const title = header.join(" ");
+  if (!title || (direction !== "LONG" && direction !== "SHORT")) return null;
 
   const fields = {};
   for (const part of parts.slice(3)) {
-    const m = part.match(/^([A-Za-z0-9 ]+?)\s+([\d.,/]+)$/);
-    if (m) fields[m[1].toUpperCase()] = m[2];
+    const separator = part.lastIndexOf(" ");
+    if (separator <= 0) continue;
+    const label = part.slice(0, separator).trim();
+    const value = part.slice(separator + 1).trim();
+    if (label.length <= 64 && /^[A-Za-z0-9 ]+$/.test(label) && value.length <= 48 && /^[\d.,/]+$/.test(value)) {
+      fields[label.toUpperCase()] = value;
+    }
   }
 
   return {
-    title: head[1],
-    direction: head[2].toUpperCase(),
+    title,
+    direction,
     symbol: parts[1],
     timeframe: parts[2],
     entry: fields["ENTRY"],
@@ -47,6 +54,38 @@ function parseCnxAlert(text) {
     tp2: fields["TP2"],
     score: fields["SCORE"],
   };
+}
+
+export async function readLimitedText(request, maxBytes = 16_384) {
+  if (!request.body) return "";
+  const reader = request.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel();
+        return null;
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes).trim();
+  } catch {
+    return null;
+  }
 }
 
 function formatTradeCard(a) {
@@ -98,7 +137,12 @@ export default {
       }
     }
 
-    const text = (await request.text()).trim();
+    const contentLength = Number(request.headers.get("content-length"));
+    if (Number.isFinite(contentLength) && contentLength > 16_384) {
+      return new Response("request too large", { status: 413 });
+    }
+    const text = await readLimitedText(request);
+    if (text === null) return new Response("request too large", { status: 413 });
     if (!text) return new Response("empty body", { status: 400 });
 
     const alert = parseCnxAlert(text);

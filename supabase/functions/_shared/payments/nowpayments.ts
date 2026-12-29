@@ -5,10 +5,11 @@ const base = () => Deno.env.get("NOWPAYMENTS_SANDBOX") === "true" ? "https://api
 export function sortKeys(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(sortKeys);
   if (value && typeof value === "object") {
-    return Object.keys(value as Record<string, unknown>).sort().reduce((acc, k) => {
-      acc[k] = sortKeys((value as Record<string, unknown>)[k]);
-      return acc;
-    }, {} as Record<string, unknown>);
+    const result = Object.create(null) as Record<string, unknown>;
+    for (const k of Object.keys(value as Record<string, unknown>).sort()) {
+      result[k] = sortKeys((value as Record<string, unknown>)[k]);
+    }
+    return result;
   }
   return value;
 }
